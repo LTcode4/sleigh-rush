@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
 import { boot } from 'quasar/wrappers';
 import { name as appName } from '../../package.json';
 

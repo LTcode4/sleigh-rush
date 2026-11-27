@@ -39,6 +39,9 @@ module.exports = {
 
   rules: {
     'no-param-reassign': 'off',
+    'class-methods-use-this': 'off',
+    'vue/no-v-html': 'off',
+    '@typescript-eslint/no-empty-function': 'off',
     'no-void': 'off',
     'no-nested-ternary': 'off',
     'max-classes-per-file': 'off',

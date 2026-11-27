@@ -1,5 +1,4 @@
 <template>
-  <!-- eslint-disable-next-line vue/no-v-html -->
   <span class="xmas-icon" v-html="svg" />
 </template>
 

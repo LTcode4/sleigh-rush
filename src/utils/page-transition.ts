@@ -30,7 +30,6 @@ export function homeLeave(el: Element, done: () => void) {
   });
 
   page.querySelectorAll<HTMLElement>('.town').forEach((town) => {
-    // eslint-disable-next-line no-param-reassign
     town.style.visibility = 'hidden';
   });
 

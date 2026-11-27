@@ -120,7 +120,6 @@ onMounted(() => {
   };
 
   const collide = (a: Item, b: Item) => {
-    /* eslint-disable no-param-reassign */
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const dz = b.z - a.z;
@@ -162,13 +161,11 @@ onMounted(() => {
         b.spin -= vt / r / 4;
       }
     }
-    /* eslint-enable no-param-reassign */
   };
 
   const step = () => {
     const air = 1 - AIR * STEP;
     items.forEach((it) => {
-      /* eslint-disable no-param-reassign */
       it.vy += g * STEP;
       it.vx *= air;
       it.vy *= air;
@@ -179,7 +176,6 @@ onMounted(() => {
       it.angle += it.spin * STEP;
       it.spin *= 1 - 1.5 * STEP;
       it.touching = false;
-      /* eslint-enable no-param-reassign */
     });
 
     const cell = r * 2;
@@ -207,7 +203,6 @@ onMounted(() => {
     });
 
     items.forEach((it) => {
-      /* eslint-disable no-param-reassign */
       if (it.y + r > floor) {
         it.y = floor - r;
         if (it.vy > 0) it.vy *= -BOUNCE;
@@ -232,7 +227,6 @@ onMounted(() => {
         it.x = W / 2 + half;
         if (it.vx > 0) it.vx *= -BOUNCE;
       }
-      /* eslint-enable no-param-reassign */
     });
   };
 
@@ -303,16 +297,13 @@ onMounted(() => {
       const s = scaleAt(it.z);
       const sx = W / 2 + (it.x - W / 2) * s;
       const sy = toScreenY(it.y, s);
-      // eslint-disable-next-line no-param-reassign
       it.el.style.transform = `translate3d(${(sx - size / 2).toFixed(1)}px, ${(
         sy -
         size / 2
       ).toFixed(1)}px, 0) scale(${s.toFixed(3)}) rotate(${it.angle.toFixed(3)}rad)`;
       const layer = Math.round((depth - it.z) / (r * 0.5));
       if (layer !== it.layer) {
-        // eslint-disable-next-line no-param-reassign
         it.layer = layer;
-        // eslint-disable-next-line no-param-reassign
         it.el.style.zIndex = String(layer);
       }
     });

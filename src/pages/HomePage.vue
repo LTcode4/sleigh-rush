@@ -231,7 +231,6 @@ onMounted(() => {
     }
     sparks.forEach((sp) => {
       if (!sp.active) return;
-      /* eslint-disable no-param-reassign */
       sp.t += dt;
       sp.vy += 26 * dt;
       sp.x += sp.vx * dt;
@@ -248,7 +247,6 @@ onMounted(() => {
         sp.size *
         (1 - k * 0.7)
       ).toFixed(2)})`;
-      /* eslint-enable no-param-reassign */
     });
   };
 
@@ -299,7 +297,6 @@ onMounted(() => {
         }));
       }
       s.clumps.forEach((c) => {
-        /* eslint-disable no-param-reassign */
         c.t += dt;
         c.vy += 6 * dt;
         c.x += c.vx * dt;
@@ -309,7 +306,6 @@ onMounted(() => {
         c.el.style.transform = `translate(${c.x.toFixed(3)}em, ${c.y.toFixed(3)}em) rotate(${(
           c.spin * c.t
         ).toFixed(0)}deg) scale(${c.size.toFixed(2)})`;
-        /* eslint-enable no-param-reassign */
       });
       s.clumps = s.clumps.filter((c) => c.t < 0.9);
     });
