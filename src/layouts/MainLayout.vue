@@ -10,7 +10,11 @@
             enter-active-class="animated fadeIn slow"
             leave-active-class="animated fadeOut slow"
             v-on="homeToSleigh ? { leave: homeLeave, enter: onSleighEnter } : {}">
-            <component v-if="isLoaded" :is="Component" class="w-full flex-grow" />
+            <component
+              :is="Component"
+              v-if="isLoaded"
+              :key="String($route.params.lang ?? '')"
+              class="w-full flex-grow" />
             <div v-else>
               <div class="fixed-center">
                 <q-spinner color="red" size="100px" />
