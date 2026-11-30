@@ -126,6 +126,12 @@
           @click="startGame">
           {{ t('home.start') }}
         </button>
+        <router-link
+          :to="switchTo"
+          replace
+          class="text-body font-bold text-black/60 underline underline-offset-4">
+          {{ t('home.switchLang') }}
+        </router-link>
       </div>
     </div>
   </q-page>
@@ -349,6 +355,11 @@ if (!appStore.quality) {
   appStore.webgl2 = result.webgl2;
 }
 const unsupported = computed(() => !appStore.webgl2);
+const switchTo = computed(() => ({
+  name: 'HomePage',
+  params: { lang: locale.value === 'en' ? '' : 'en' },
+  query: router.currentRoute.value.query,
+}));
 
 function startGame() {
   sound.unlock();

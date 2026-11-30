@@ -33,13 +33,21 @@
         </button>
       </div>
 
-      <button
-        data-intro="go"
-        class="go chubby-btn mt-auto w-60 max-w-full py-3 text-title font-black tracking-[0.3em] text-white"
-        :class="selected === 'green' ? 'bg-green' : 'bg-red'"
-        @click="start">
-        {{ t('sleigh.go') }}
-      </button>
+      <div class="mt-auto flex w-full flex-col items-center gap-3">
+        <button
+          data-intro="go"
+          class="go chubby-btn w-60 max-w-full py-3 text-title font-black tracking-[0.3em] text-white"
+          :class="selected === 'green' ? 'bg-green' : 'bg-red'"
+          @click="start">
+          {{ t('sleigh.go') }}
+        </button>
+        <button
+          data-intro="go"
+          class="text-body font-bold text-black/60 underline underline-offset-4"
+          @click="goHome">
+          {{ t('sleigh.back') }}
+        </button>
+      </div>
     </div>
   </q-page>
 </template>
@@ -76,6 +84,11 @@ function start() {
   sound.unlock();
   appStore.setSleighColor(selected.value);
   router.push({ name: 'GamePage', query: router.currentRoute.value.query });
+}
+
+function goHome() {
+  sound.unlock();
+  router.push({ name: 'HomePage', query: router.currentRoute.value.query });
 }
 </script>
 
