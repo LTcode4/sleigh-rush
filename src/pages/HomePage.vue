@@ -28,7 +28,7 @@
       <div class="flex flex-col items-center">
         <svg class="absolute h-0 w-0" aria-hidden="true">
           <filter
-            v-for="(seed, i) in SNOW_SEEDS"
+            v-for="(seed, i) in snowSeeds"
             :id="`title-snow-${i}`"
             :key="i"
             x="-15%"
@@ -87,28 +87,34 @@
         </svg>
         <h1
           ref="titleRef"
-          class="title mt-3 flex font-black leading-none"
+          class="title mt-3 flex flex-col items-center font-black leading-none"
+          :class="{ 'title-latin': locale === 'en' }"
           :aria-label="t('home.titleLabel')">
-          <span
-            v-for="(ch, i) in TITLE"
-            :key="i"
-            class="title-char"
-            :style="{ animationDelay: `${0.2 + i * 0.12}s` }">
-            <svg class="char-body" viewBox="0 -16 106 128" aria-hidden="true">
-              <text class="t-shadow" x="53" y="95">{{ ch }}</text>
-              <text class="t-main" x="53" y="88">{{ ch }}</text>
-              <g :filter="`url(#title-snow-${i})`">
-                <text class="t-main" x="53" y="88">{{ ch }}</text>
-              </g>
-            </svg>
-            <i v-for="k in CLUMPS" :key="k" class="clump" />
+          <span v-for="(row, r) in titleRows" :key="r" class="title-row flex">
+            <span
+              v-for="g in row"
+              :key="g.i"
+              class="title-char"
+              :style="{ width: `${g.w}em`, animationDelay: `${0.2 + g.i * 0.12}s` }">
+              <svg class="char-body" :viewBox="`0 -16 ${g.w * 100} 128`" aria-hidden="true">
+                <text class="t-shadow" :x="g.w * 50" y="95">{{ g.ch }}</text>
+                <text class="t-main" :x="g.w * 50" y="88">{{ g.ch }}</text>
+                <g :filter="`url(#title-snow-${g.i})`">
+                  <text class="t-main" :x="g.w * 50" y="88">{{ g.ch }}</text>
+                </g>
+              </svg>
+              <i v-for="k in CLUMPS" :key="k" class="clump" />
+            </span>
           </span>
         </h1>
-        <p class="subtitle font-xmas anim-jelly mt-5 text-green">Sleigh Rush</p>
+        <p class="subtitle font-xmas anim-jelly mt-5 text-green">{{ t('home.subtitle') }}</p>
         <p v-if="unsupported" class="mt-4 text-body text-red">
           {{ t('home.unsupported') }}
         </p>
-        <p v-else class="tagline mt-3 text-center text-body tracking-widest text-white/60">
+        <p
+          v-else
+          class="tagline mt-3 text-center text-body text-white/60"
+          :class="locale === 'en' ? 'tagline-latin' : 'tracking-widest'">
           {{ t('home.tagline') }}
         </p>
       </div>
@@ -135,10 +141,24 @@ import XmasIcon from 'components/XmasIcon.vue';
 import { useAppStore } from 'src/stores/app-store';
 import { detectQuality } from 'src/game/quality';
 import { sound } from 'src/game/sound';
-import { t } from 'src/i18n';
+import { locale, t } from 'src/i18n';
+import type { Locale } from 'src/i18n';
 
-const TITLE = ['雪', '橇', '快', '遞'];
-const SNOW_SEEDS = [3, 10, 17, 24];
+const TITLES: Record<Locale, string[]> = { zh: ['雪橇快遞'], en: ['SLEIGH', 'RUSH'] };
+const LATIN_WIDTH: Record<string, number> = { I: 0.44, L: 0.64 };
+
+const titleRows = computed(() => {
+  let i = 0;
+  return TITLES[locale.value].map((word) =>
+    Array.from(word).map((ch) => {
+      const w = locale.value === 'en' ? LATIN_WIDTH[ch] ?? 0.76 : 1.06;
+      const g = { ch, w, i };
+      i += 1;
+      return g;
+    }),
+  );
+});
+const snowSeeds = computed(() => titleRows.value.flat().map((g) => 3 + g.i * 7));
 const CLUMPS = 4;
 
 const SNOW_CYCLE = 3.6;
@@ -212,6 +232,7 @@ onMounted(() => {
     return { el, x: 0, y: 0, vx: 0, vy: 0, size: 1, t: 0, active: false };
   });
   let sparkTimer = 0;
+  const stagger = SNOW_STAGGER * Math.min(1, 4 / Math.max(1, state.length));
 
   const updateSparks = (dt: number) => {
     const layer = sparkLayer.value;
@@ -261,7 +282,7 @@ onMounted(() => {
     updateSparks(dt);
     const time = now / 1000;
     state.forEach((s, i) => {
-      const local = time - SNOW_START - i * SNOW_STAGGER;
+      const local = time - SNOW_START - i * stagger;
       const p = local < 0 ? SNOW_CYCLE - 0.01 : local % SNOW_CYCLE;
       const cycle = local < 0 ? -1 : Math.floor(local / SNOW_CYCLE);
 
@@ -430,6 +451,16 @@ function startGame() {
   font-size: var(--fs-display);
   gap: 0.04em;
 }
+.title-row {
+  gap: 0.04em;
+}
+.title-latin {
+  gap: 0;
+  font-size: calc(var(--fs-display) * 0.92);
+}
+.title-latin .title-row {
+  gap: 0.02em;
+}
 .title-char {
   position: relative;
   display: block;
@@ -478,6 +509,11 @@ function startGame() {
 
 .tagline {
   animation: anim-rise 0.6s 0.4s both;
+}
+.tagline-latin {
+  font-size: min(var(--fs-body), 3.2vw);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .subtitle {
