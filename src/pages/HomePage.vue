@@ -85,7 +85,10 @@
             </feMerge>
           </filter>
         </svg>
-        <h1 ref="titleRef" class="title mt-3 flex font-black leading-none" aria-label="雪橇快遞">
+        <h1
+          ref="titleRef"
+          class="title mt-3 flex font-black leading-none"
+          :aria-label="t('home.titleLabel')">
           <span
             v-for="(ch, i) in TITLE"
             :key="i"
@@ -103,10 +106,10 @@
         </h1>
         <p class="subtitle font-xmas anim-jelly mt-5 text-green">Sleigh Rush</p>
         <p v-if="unsupported" class="mt-4 text-body text-red">
-          此瀏覽器不支援 WebGL2，請更新系統或改用其他瀏覽器
+          {{ t('home.unsupported') }}
         </p>
         <p v-else class="tagline mt-3 text-center text-body tracking-widest text-white/60">
-          呵呵呵～坐穩胖雪橇，送禮去囉！
+          {{ t('home.tagline') }}
         </p>
       </div>
 
@@ -115,7 +118,7 @@
           class="start-btn chubby-btn w-60 max-w-full bg-red py-3 text-title font-black tracking-[0.3em] text-white disabled:opacity-60"
           :disabled="unsupported"
           @click="startGame">
-          出發送禮
+          {{ t('home.start') }}
         </button>
       </div>
     </div>
@@ -132,6 +135,7 @@ import XmasIcon from 'components/XmasIcon.vue';
 import { useAppStore } from 'src/stores/app-store';
 import { detectQuality } from 'src/game/quality';
 import { sound } from 'src/game/sound';
+import { t } from 'src/i18n';
 
 const TITLE = ['雪', '橇', '快', '遞'];
 const SNOW_SEEDS = [3, 10, 17, 24];

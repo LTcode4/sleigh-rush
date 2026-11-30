@@ -2,7 +2,7 @@ import { RouteRecordRaw } from 'vue-router';
 
 const routes: RouteRecordRaw[] = [
   {
-    path: '/',
+    path: '/:lang(en)?',
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {

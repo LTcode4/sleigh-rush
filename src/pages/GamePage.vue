@@ -30,7 +30,10 @@
 
     <div class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3">
       <div class="flex flex-col items-start gap-1.5">
-        <div class="hud-pill flex gap-0.5 px-1.5 py-1" aria-label="剩餘容錯次數" data-tut="bells">
+        <div
+          class="hud-pill flex gap-0.5 px-1.5 py-1"
+          :aria-label="t('game.bells')"
+          data-tut="bells">
           <XmasIcon
             v-for="i in MAX_MISTAKES"
             :key="i"
@@ -64,7 +67,7 @@
     <p
       v-if="status === 'loading'"
       class="absolute inset-x-0 top-[44%] animate-pulse text-center text-body">
-      載入中…
+      {{ t('game.loading') }}
     </p>
 
     <SpeedMeter
@@ -96,7 +99,7 @@
             :key="g"
             class="sack-hit"
             :style="{ left: `${(i * 100) / 3}%` }"
-            :aria-label="`選擇${GIFTS[g].name}禮物`"
+            :aria-label="t('game.pickGift', { name: giftName(g) })"
             :aria-pressed="selected === i"
             :data-slot="i" />
         </template>
@@ -134,7 +137,8 @@ import GiftSack from 'components/GiftSack.vue';
 import XmasIcon from 'components/XmasIcon.vue';
 import { useAppStore } from 'src/stores/app-store';
 import { MAX_MISTAKES, SleighGame, Side } from 'src/game/SleighGame';
-import { GIFTS, pickGifts } from 'src/game/gifts';
+import { giftName, pickGifts } from 'src/game/gifts';
+import { t } from 'src/i18n';
 import { TIER_LABEL, detectQuality } from 'src/game/quality';
 import { sound } from 'src/game/sound';
 import { useLandscapeTouch } from 'src/utils/orientation';
@@ -380,7 +384,7 @@ onMounted(async () => {
           trackGameOver(result);
         },
         onQualityChange: (s) => {
-          qualityToast.value = `偵測到效能不足，已自動降低畫質（${TIER_LABEL[s.tier]}）`;
+          qualityToast.value = t('game.qualityToast', { tier: t(TIER_LABEL[s.tier]) });
           window.clearTimeout(toastTimer);
           toastTimer = window.setTimeout(() => {
             qualityToast.value = '';
@@ -413,7 +417,7 @@ onMounted(async () => {
       tags: { stage: 'game-init', webgl2: String(appStore.webgl2) },
       extra: { quality: appStore.quality },
     });
-    errorMessage.value = '此裝置無法啟動 3D 繪圖（需要 WebGL2），請更新瀏覽器後再試。';
+    errorMessage.value = t('game.webglError');
   }
 });
 

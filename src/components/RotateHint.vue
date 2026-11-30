@@ -8,7 +8,7 @@
         <span class="phone" />
         <XmasIcon name="gift-square-red" class="anim-jelly absolute -bottom-2 -right-6 h-16 w-16" />
       </div>
-      <p class="text-title font-black tracking-widest">請轉成直的玩</p>
+      <p class="text-title font-black tracking-widest">{{ t('rotate.hint') }}</p>
     </div>
   </div>
 </template>
@@ -17,6 +17,7 @@
 import SnowFall from 'components/SnowFall.vue';
 import XmasIcon from 'components/XmasIcon.vue';
 import { useLandscapeTouch } from 'src/utils/orientation';
+import { t } from 'src/i18n';
 
 const landscape = useLandscapeTouch();
 </script>

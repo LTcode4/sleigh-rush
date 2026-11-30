@@ -36,7 +36,7 @@
           class="skip chubby-btn pointer-events-auto bg-white px-3 py-0.5 text-body font-bold text-black"
           @pointerdown.stop
           @click="finish">
-          略過 ›
+          {{ t('tutorial.skip') }}
         </button>
       </div>
     </div>
@@ -64,11 +64,11 @@
           class="ready-gift anim-jelly pointer-events-none absolute" />
         <div class="flex flex-col items-center px-6 pb-6 pt-5 text-center">
           <SleighPreview :color="appStore.sleighColor" :active="false" still class="ready-sleigh" />
-          <p class="mt-2 text-title font-black tracking-widest">準備好了嗎</p>
+          <p class="mt-2 text-title font-black tracking-widest">{{ t('tutorial.ready') }}</p>
           <button
             class="chubby-btn mt-5 w-full bg-red py-2.5 text-title font-black tracking-widest text-white"
             @click="finish">
-            開始送禮
+            {{ t('tutorial.start') }}
           </button>
         </div>
       </DropDialog>
@@ -90,6 +90,8 @@ import SleighPreview from 'components/SleighPreview.vue';
 import XmasIcon from 'components/XmasIcon.vue';
 import type { Feedback, SleighGame } from 'src/game/SleighGame';
 import { useAppStore } from 'src/stores/app-store';
+import { t } from 'src/i18n';
+import type { MessageKey } from 'src/i18n';
 
 const appStore = useAppStore();
 
@@ -116,16 +118,17 @@ const phase = ref<Phase>('wait');
 const step = computed(() => STEPS[index.value]);
 const isDone = computed(() => step.value.id === 'done');
 
-const TITLES: Partial<Record<Phase, string>> = {
-  pick: '點同款禮物',
+const TITLES: Partial<Record<Phase, MessageKey>> = {
+  pick: 'tutorial.pick',
 };
 
 const title = computed(() => {
   const { id, side } = step.value;
-  if (id === 'rules') return '失誤5次結束';
-  if (phase.value === 'look') return id === 'left' ? '看要什麼禮物' : '換右邊試試';
-  if (phase.value === 'throw') return side < 0 ? '往左滑丟出' : '往右滑丟出';
-  return TITLES[phase.value] ?? '';
+  if (id === 'rules') return t('tutorial.rules');
+  if (phase.value === 'look') return t(id === 'left' ? 'tutorial.lookLeft' : 'tutorial.lookRight');
+  if (phase.value === 'throw') return t(side < 0 ? 'tutorial.throwLeft' : 'tutorial.throwRight');
+  const key = TITLES[phase.value];
+  return key ? t(key) : '';
 });
 
 const shade = computed(

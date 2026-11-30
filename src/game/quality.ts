@@ -1,3 +1,5 @@
+import type { MessageKey } from 'src/i18n';
+
 export type QualityTier = 'high' | 'mid' | 'low';
 
 export interface QualitySettings {
@@ -14,10 +16,10 @@ const PRESETS: Record<QualityTier, Omit<QualitySettings, 'tier'>> = {
   low: { pixelSize: 3.2, treeCount: 24, snowCount: 0, fpsCap: 30 },
 };
 
-export const TIER_LABEL: Record<QualityTier, string> = {
-  high: '高',
-  mid: '中',
-  low: '低',
+export const TIER_LABEL: Record<QualityTier, MessageKey> = {
+  high: 'quality.high',
+  mid: 'quality.mid',
+  low: 'quality.low',
 };
 
 interface NavigatorExt extends Navigator {
