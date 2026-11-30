@@ -63,17 +63,24 @@
         </div>
       </div>
 
-      <div class="flex w-full max-w-[20rem] gap-3 pt-3">
-        <button
-          class="chubby-btn flex-1 bg-white py-2.5 text-body font-bold text-black"
-          @click="goHome">
-          {{ t('result.home') }}
-        </button>
-        <button
-          class="chubby-btn flex-1 bg-red py-2.5 text-body font-black text-white"
-          @click="retry">
-          {{ t('result.retry') }}
-        </button>
+      <div class="flex w-full max-w-[20rem] flex-col gap-3 pt-3">
+        <div class="flex gap-3">
+          <button
+            class="chubby-btn flex-1 bg-white py-2.5 text-body font-bold text-black"
+            @click="goHome">
+            {{ t('result.home') }}
+          </button>
+          <button
+            class="chubby-btn flex-1 bg-red py-2.5 text-body font-black text-white"
+            @click="retry">
+            {{ t('result.retry') }}
+          </button>
+        </div>
+        <a
+          class="chubby-btn block bg-green py-2.5 text-center text-body font-black text-white"
+          :href="moreGamesUrl">
+          {{ t('result.moreGames') }}
+        </a>
       </div>
     </div>
 
@@ -102,7 +109,7 @@ import SnowFall from 'components/SnowFall.vue';
 import SnowTown from 'components/SnowTown.vue';
 import { useAppStore } from 'src/stores/app-store';
 import { scoreOf } from 'src/game/score';
-import { t } from 'src/i18n';
+import { locale, t } from 'src/i18n';
 import {
   DISTANCE_MILESTONES,
   SPEED_MILESTONES,
@@ -160,6 +167,12 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(raf);
   window.clearTimeout(milestoneTimer);
 });
+
+const moreGamesUrl = computed(() =>
+  locale.value === 'en'
+    ? 'https://pocket-fest.web-interactive.org/en'
+    : 'https://pocket-fest.web-interactive.org/',
+);
 
 function retry() {
   router.replace({ name: 'GamePage', query: router.currentRoute.value.query });
