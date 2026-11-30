@@ -2,7 +2,7 @@
   "extends": "@quasar/app-vite/tsconfig-preset",
   "compilerOptions": {
     "baseUrl": ".",
-    // 覆寫 paths 需保留 preset 的別名；three 子路徑匯出（webgpu / tsl）需手動指向型別
+    "types": ["node", "@quasar/app-vite", "vite/client"],
     "paths": {
       "src/*": ["src/*"],
       "app/*": ["*"],

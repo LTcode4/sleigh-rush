@@ -6,6 +6,7 @@ import {
   createWebHistory,
 } from 'vue-router';
 
+import { localeFromPath, setLocale } from 'src/i18n';
 import routes from './routes';
 
 export default route(() => {
@@ -18,6 +19,10 @@ export default route(() => {
     routes,
 
     history: createHistory(process.env.VUE_ROUTER_BASE),
+  });
+
+  Router.beforeEach((to) => {
+    setLocale(localeFromPath(to.path));
   });
 
   return Router;

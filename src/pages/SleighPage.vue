@@ -10,7 +10,7 @@
         CHOOSE YOUR SLEIGH
       </p>
       <h1 data-intro="head" class="headline anim-rise mt-2 text-title font-black tracking-widest">
-        選擇你的雪橇
+        {{ t('sleigh.title') }}
       </h1>
 
       <div class="mt-8 grid w-full max-w-[22rem] grid-cols-2 gap-3">
@@ -21,7 +21,7 @@
           class="card anim-rise flex flex-col items-center pb-3"
           :class="[`card-${c.id}`, { 'card-on': selected === c.id }]"
           :style="{ animationDelay: `${0.15 + i * 0.1}s` }"
-          :aria-label="c.label"
+          :aria-label="t(c.label)"
           :aria-pressed="selected === c.id"
           @click="choose(c.id)">
           <CheckBadge
@@ -29,7 +29,7 @@
             class="badge anim-pop"
             :color="c.id === 'green' ? 'var(--c-green)' : 'var(--c-red)'" />
           <SleighPreview :color="c.id" :active="selected === c.id" class="preview" />
-          <span class="label mt-1 text-title font-black tracking-widest">{{ c.label }}</span>
+          <span class="label mt-1 text-title font-black tracking-widest">{{ t(c.label) }}</span>
         </button>
       </div>
 
@@ -38,7 +38,7 @@
         class="go chubby-btn mt-auto w-60 max-w-full py-3 text-title font-black tracking-[0.3em] text-white"
         :class="selected === 'green' ? 'bg-green' : 'bg-red'"
         @click="start">
-        出發！
+        {{ t('sleigh.go') }}
       </button>
     </div>
   </q-page>
@@ -54,10 +54,12 @@ import SnowTown from 'components/SnowTown.vue';
 import { useAppStore } from 'src/stores/app-store';
 import type { SleighColor } from 'src/game/world';
 import { sound } from 'src/game/sound';
+import { t } from 'src/i18n';
+import type { MessageKey } from 'src/i18n';
 
-const COLORS: { id: SleighColor; label: string }[] = [
-  { id: 'red', label: '紅色雪橇' },
-  { id: 'green', label: '綠色雪橇' },
+const COLORS: { id: SleighColor; label: MessageKey }[] = [
+  { id: 'red', label: 'sleigh.red' },
+  { id: 'green', label: 'sleigh.green' },
 ];
 
 const router = useRouter();

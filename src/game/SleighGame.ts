@@ -670,14 +670,12 @@ export class SleighGame {
     return h;
   }
 
-  // eslint-disable-next-line class-methods-use-this
   private removeHouse(h: House) {
     h.active = false;
     h.view.root.visible = false;
     h.bubble.style.display = 'none';
   }
 
-  // eslint-disable-next-line class-methods-use-this
   private setHouseState(h: House, state: HouseState) {
     h.state = state;
     h.resolvedT = 0;
@@ -820,7 +818,6 @@ export class SleighGame {
   private updateJuice(dt: number) {
     this.puffs.forEach((p) => {
       if (!p.active) return;
-      // eslint-disable-next-line no-param-reassign
       p.t += dt / PUFF_TIME;
       const k = Math.min(1, p.t);
       p.balls.forEach((b, i) => {
@@ -831,9 +828,7 @@ export class SleighGame {
       });
       setDitherOpacity(p.material, 1 - k);
       if (k >= 1) {
-        // eslint-disable-next-line no-param-reassign
         p.active = false;
-        // eslint-disable-next-line no-param-reassign
         p.root.visible = false;
       }
     });
@@ -1027,10 +1022,8 @@ export class SleighGame {
       d.root.position.y = Math.abs(Math.sin(gallop)) * 0.16 * run;
       d.legs.forEach((leg, j) => {
         const phase = j < 2 ? 0 : Math.PI;
-        // eslint-disable-next-line no-param-reassign
         leg.rotation.x = Math.sin(gallop + phase) * 0.7 * run;
       });
-      // eslint-disable-next-line no-param-reassign
       d.head.rotation.x = Math.sin(gallop * 2) * 0.08;
     });
     this.throwT = Math.max(0, this.throwT - dt * 3.5);
@@ -1052,11 +1045,8 @@ export class SleighGame {
     Object.entries(sleigh.peeks).forEach(([shape, g], i) => {
       const hop =
         shape === this.hopShape ? Math.sin((1 - this.sackT) * Math.PI) * 0.35 * this.sackT : 0;
-      // eslint-disable-next-line no-param-reassign
       g.position.y = g.userData.base + hop + Math.abs(Math.sin(t * 7 + i)) * 0.04 * run;
-      // eslint-disable-next-line no-param-reassign
       g.rotation.z = Math.sin(t * 2 + i * 2) * 0.08;
-      // eslint-disable-next-line no-param-reassign
       g.rotation.y += dt * GIFT_SPIN;
     });
 
@@ -1197,7 +1187,6 @@ export class SleighGame {
     }
     if (dirty) {
       this.forest.forEach((m) => {
-        // eslint-disable-next-line no-param-reassign
         m.instanceMatrix.needsUpdate = true;
       });
     }
@@ -1211,7 +1200,6 @@ export class SleighGame {
     }
     if (dirty) {
       this.lamps.forEach((m) => {
-        // eslint-disable-next-line no-param-reassign
         m.instanceMatrix.needsUpdate = true;
       });
     }

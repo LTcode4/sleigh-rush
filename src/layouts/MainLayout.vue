@@ -30,6 +30,7 @@ import { useRouter } from 'vue-router';
 import { QSpinner, useQuasar } from 'quasar';
 import { captureException } from '@sentry/vue';
 import { Preloader } from 'src/utils/preloader';
+import { t } from 'src/i18n';
 import RotateHint from 'components/RotateHint.vue';
 import { homeLeave, killPageTransition, sleighEnter } from 'src/utils/page-transition';
 import { LANDSCAPE_TOUCH_QUERY } from 'src/utils/orientation';
@@ -81,12 +82,12 @@ onMounted(async () => {
   await preloader.loadAll().catch((e: Error) => {
     captureException(e, { tags: { stage: 'preload' } });
     $q.notify({
-      message: '網頁有新的內容，重新整理取得新版本',
+      message: t('update.message'),
       timeout: 0,
       position: 'top',
       actions: [
         {
-          label: '重新整理',
+          label: t('update.action'),
           color: 'white',
           handler: () => {
             window.location.reload();

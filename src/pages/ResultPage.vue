@@ -17,7 +17,7 @@
     <button
       v-if="!showInfo"
       class="skip absolute inset-0"
-      aria-label="略過動畫，直接看結果"
+      :aria-label="t('result.skip')"
       @click="showInfo = true" />
 
     <SnowTown :houses="false" layer="front" />
@@ -27,14 +27,16 @@
       <div class="flex w-full flex-1 flex-col items-center justify-center">
         <div class="anim-rise flex flex-col items-center">
           <SleighPreview :color="appStore.sleighColor" :active="false" still class="sleigh" />
-          <p class="headline mt-2 text-title font-black tracking-[0.3em]">平安夜任務結束</p>
+          <p class="headline mt-2 text-title font-black tracking-[0.3em]">
+            {{ t('result.headline') }}
+          </p>
         </div>
 
         <div
           class="tag anim-rise relative mt-6 w-[80%] max-w-[18rem]"
           style="animation-delay: 0.15s">
           <div class="tag-inner flex flex-col items-center px-4 py-4">
-            <p class="text-body tracking-[0.4em] text-white/60">分數</p>
+            <p class="text-body tracking-[0.4em] text-white/60">{{ t('result.score') }}</p>
             <p class="score mt-1 font-mono font-bold leading-none">
               {{ shownScore.toLocaleString() }}
             </p>
@@ -48,7 +50,7 @@
             <span class="font-mono text-title font-bold leading-none">
               {{ result.delivered }}
             </span>
-            <span class="mt-1.5 text-body text-white/60">答對禮物</span>
+            <span class="mt-1.5 text-body text-white/60">{{ t('result.delivered') }}</span>
           </div>
           <div
             class="stat anim-rise flex flex-col items-center py-3"
@@ -56,7 +58,7 @@
             <span class="font-mono text-title font-bold leading-none">
               {{ formatBig(result.distanceKm ?? 0) }}<span class="ml-0.5 text-body">km</span>
             </span>
-            <span class="mt-1.5 text-body text-white/60">距離</span>
+            <span class="mt-1.5 text-body text-white/60">{{ t('result.distance') }}</span>
           </div>
         </div>
       </div>
@@ -65,12 +67,12 @@
         <button
           class="chubby-btn flex-1 bg-white py-2.5 text-body font-bold text-black"
           @click="goHome">
-          回首頁
+          {{ t('result.home') }}
         </button>
         <button
           class="chubby-btn flex-1 bg-red py-2.5 text-body font-black text-white"
           @click="retry">
-          再玩一次
+          {{ t('result.retry') }}
         </button>
       </div>
     </div>
@@ -81,7 +83,7 @@
         <button
           class="chubby-btn mt-5 w-full bg-red py-2.5 text-body font-black text-white"
           @click="showMilestone = false">
-          太厲害了
+          {{ t('result.awesome') }}
         </button>
       </div>
     </DropDialog>
@@ -100,6 +102,7 @@ import SnowFall from 'components/SnowFall.vue';
 import SnowTown from 'components/SnowTown.vue';
 import { useAppStore } from 'src/stores/app-store';
 import { scoreOf } from 'src/game/score';
+import { t } from 'src/i18n';
 import {
   DISTANCE_MILESTONES,
   SPEED_MILESTONES,
@@ -142,9 +145,9 @@ watch(showInfo, (v) => {
   const start = performance.now();
   const duration = Math.min(1600, 400 + target * 0.5);
   const tick = (now: number) => {
-    const t = Math.min(1, (now - start) / duration);
-    shownScore.value = Math.round(target * (1 - (1 - t) ** 3));
-    if (t < 1) raf = requestAnimationFrame(tick);
+    const k = Math.min(1, (now - start) / duration);
+    shownScore.value = Math.round(target * (1 - (1 - k) ** 3));
+    if (k < 1) raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
   if (hasMilestone.value) {

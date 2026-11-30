@@ -1,3 +1,5 @@
+import { locale } from 'src/i18n';
+
 export const MAGIC_KMH_START = 50;
 export const MAGIC_GROWTH = 0.0685;
 export const MAGIC_KMH_TOP = 690000;
@@ -15,13 +17,21 @@ export interface DotPart {
   rule?: 'nonzero' | 'evenodd';
 }
 
-export interface Milestone {
-  id: string;
-  value: number;
+export interface MilestoneText {
   name: string;
   lead: string;
   label: string;
+}
+
+export interface Milestone extends MilestoneText {
+  id: string;
+  value: number;
+  en: MilestoneText;
   art: DotPart[];
+}
+
+export function milestoneText(m: Milestone): MilestoneText {
+  return locale.value === 'en' ? m.en : m;
 }
 
 const circle = (cx: number, cy: number, r: number) =>
@@ -47,6 +57,7 @@ const RING_SLEIGH: DotPart = { d: circle(82, 18, 4.5), tone: 'gold' };
 export const DISTANCE_MILESTONES: Milestone[] = [
   {
     id: 'sun',
+    en: { lead: 'flew all the way to', name: 'the Sun', label: '150 million km' },
     value: 150000000,
     name: '太陽',
     lead: '已經飛到',
@@ -59,6 +70,7 @@ export const DISTANCE_MILESTONES: Milestone[] = [
   },
   {
     id: 'moon',
+    en: { lead: 'flew all the way to', name: 'the Moon', label: '384,400 km' },
     value: 384400,
     name: '月球',
     lead: '已經飛到',
@@ -73,6 +85,7 @@ export const DISTANCE_MILESTONES: Milestone[] = [
   },
   {
     id: 'earth',
+    en: { lead: 'flew', name: 'around the Earth', label: '40,000 km' },
     value: 40000,
     name: '地球一圈',
     lead: '已經繞完',
@@ -93,6 +106,7 @@ export const DISTANCE_MILESTONES: Milestone[] = [
   },
   {
     id: 'usa',
+    en: { lead: 'flew', name: 'from Taiwan to the USA', label: '11,000 km' },
     value: 11000,
     name: '台灣到美國',
     lead: '已經飛完',
@@ -109,6 +123,7 @@ export const DISTANCE_MILESTONES: Milestone[] = [
   },
   {
     id: 'taiwan',
+    en: { lead: 'flew', name: 'around Taiwan', label: '1,000 km' },
     value: 1000,
     name: '台灣本島環島',
     lead: '已經飛完',
@@ -124,6 +139,7 @@ export const DISTANCE_MILESTONES: Milestone[] = [
   },
   {
     id: 'penghu',
+    en: { lead: 'flew', name: 'around Penghu', label: '100 km' },
     value: 100,
     name: '澎湖環島',
     lead: '已經飛完',
@@ -142,6 +158,7 @@ export const DISTANCE_MILESTONES: Milestone[] = [
   },
   {
     id: 'liuqiu',
+    en: { lead: 'flew', name: 'around Xiaoliuqiu', label: '12 km' },
     value: 12,
     name: '小琉球環島',
     lead: '已經飛完',
@@ -160,6 +177,7 @@ export const DISTANCE_MILESTONES: Milestone[] = [
 export const SPEED_MILESTONES: Milestone[] = [
   {
     id: 'parker',
+    en: { lead: 'Faster than', name: 'the Parker Solar Probe', label: '690,000 km/h' },
     value: 690000,
     name: '派克太陽探測器',
     lead: '比',
@@ -177,6 +195,7 @@ export const SPEED_MILESTONES: Milestone[] = [
   },
   {
     id: 'apollo',
+    en: { lead: 'Faster than', name: 'Apollo 10', label: '39,900 km/h' },
     value: 39900,
     name: '阿波羅 10 號',
     lead: '比',
@@ -195,6 +214,7 @@ export const SPEED_MILESTONES: Milestone[] = [
   },
   {
     id: 'fighter',
+    en: { lead: 'Faster than', name: 'a fighter jet', label: '2,650 km/h' },
     value: 2650,
     name: '戰鬥機',
     lead: '比',
@@ -209,6 +229,7 @@ export const SPEED_MILESTONES: Milestone[] = [
   },
   {
     id: 'plane',
+    en: { lead: 'Faster than', name: 'an airliner', label: '900 km/h' },
     value: 900,
     name: '飛機',
     lead: '比',
@@ -225,6 +246,7 @@ export const SPEED_MILESTONES: Milestone[] = [
   },
   {
     id: 'hsr',
+    en: { lead: 'Faster than', name: 'a bullet train', label: '350 km/h' },
     value: 350,
     name: '高鐵',
     lead: '比',
@@ -239,6 +261,7 @@ export const SPEED_MILESTONES: Milestone[] = [
   },
   {
     id: 'cheetah',
+    en: { lead: 'Faster than', name: 'a cheetah', label: '120 km/h' },
     value: 120,
     name: '獵豹',
     lead: '比',
@@ -271,8 +294,14 @@ function trim(n: number) {
 }
 
 export function formatBig(v: number) {
+  if (v < 100) return trim(v);
+  if (locale.value === 'en') {
+    if (v >= 1e9) return `${trim(v / 1e9)}B`;
+    if (v >= 1e6) return `${trim(v / 1e6)}M`;
+    if (v >= 1e4) return `${trim(v / 1e3)}K`;
+    return Math.round(v).toLocaleString('en-US');
+  }
   if (v >= 1e8) return `${trim(v / 1e8)}億`;
   if (v >= 1e4) return `${trim(v / 1e4)}萬`;
-  if (v < 100) return trim(v);
-  return Math.round(v).toLocaleString();
+  return Math.round(v).toLocaleString('en-US');
 }

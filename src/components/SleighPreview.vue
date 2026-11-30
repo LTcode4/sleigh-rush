@@ -131,14 +131,12 @@ onMounted(() => {
       const gallop = t * 9;
       d.root.position.y = Math.abs(Math.sin(gallop)) * 0.14 * spin;
       d.legs.forEach((leg, j) => {
-        // eslint-disable-next-line no-param-reassign
         leg.rotation.x = Math.sin(gallop + (j < 2 ? 0 : Math.PI)) * 0.7 * spin;
       });
     });
     sleigh.armL.rotation.set(0.8, 0, -0.25 - spin * 0.6 * Math.abs(Math.sin(t * 4)));
     sleigh.armR.rotation.set(0.8, 0, 0.25);
     Object.values(sleigh.peeks).forEach((g) => {
-      // eslint-disable-next-line no-param-reassign
       g.rotation.y += dt * 1.6;
     });
 

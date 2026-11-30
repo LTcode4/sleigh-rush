@@ -9,29 +9,27 @@
     </div>
 
     <p class="mt-4 text-title font-black leading-snug">
-      <template v-if="distance">
-        平安夜你{{ distance.lead }}<br />
-        <span class="text-red">{{ distance.name }}</span>
-        <span class="ml-1 text-body font-bold text-white/60">{{ distance.label }}</span>
+      <template v-if="distanceText">
+        {{ t('egg.distanceLead') }}{{ distanceText.lead }}<br />
+        <span class="text-red">{{ distanceText.name }}</span>
+        <span class="ml-1 text-body font-bold text-white/60">{{ distanceText.label }}</span>
       </template>
-      <template v-else-if="speed">
-        你的雪橇{{ speed.lead }}<br />
-        <span class="text-red">{{ speed.name }}</span>
-        還快<br />
-        <span class="text-body font-bold text-white/60"
-          >最高時速 {{ formatBig(topSpeed) }} km/h</span
-        >
+      <template v-else-if="speedText">
+        {{ t('egg.speedLead') }}<br />
+        <span class="text-red">{{ speedText.name }}</span>
+        {{ t('egg.speedTail') }}<br />
+        <span class="text-body font-bold text-white/60">{{ topSpeedLine }}</span>
       </template>
     </p>
 
     <div
-      v-if="distance && speed"
+      v-if="distance && speed && speedText"
       class="egg-speed mt-4 flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left">
       <DotShape :parts="speed.art" :step="4" :delay="1.2" class="egg-speed-art shrink-0" />
       <p class="text-body leading-snug">
-        最高時速 {{ formatBig(topSpeed) }} km/h<br />
-        {{ speed.lead }}<span class="font-black text-red">{{ speed.name }}</span
-        >還快
+        {{ topSpeedLine }}<br />
+        {{ t('egg.fasterBefore') }}<span class="font-black text-red">{{ speedText.name }}</span
+        >{{ t('egg.fasterAfter') }}
       </p>
     </div>
   </div>
@@ -46,14 +44,19 @@ import {
   DISTANCE_MILESTONES,
   SPEED_MILESTONES,
   formatBig,
+  milestoneText,
   reachedMilestone,
 } from 'src/game/milestones';
+import { t } from 'src/i18n';
 
 const props = defineProps<{ distanceKm: number; topSpeed: number }>();
 
 const distance = computed(() => reachedMilestone(DISTANCE_MILESTONES, props.distanceKm));
 const speed = computed(() => reachedMilestone(SPEED_MILESTONES, props.topSpeed));
 const main = computed(() => distance.value ?? speed.value ?? SPEED_MILESTONES[0]);
+const distanceText = computed(() => (distance.value ? milestoneText(distance.value) : null));
+const speedText = computed(() => (speed.value ? milestoneText(speed.value) : null));
+const topSpeedLine = computed(() => t('egg.topSpeed', { value: formatBig(props.topSpeed) }));
 </script>
 
 <style scoped>

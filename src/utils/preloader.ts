@@ -3,7 +3,6 @@ export class Preloader {
     return Promise.all([this.loadFonts(), this.loadImages(), this.loadSounds()]);
   }
 
-  // eslint-disable-next-line class-methods-use-this
   private async loadFonts() {
     return Promise.resolve();
   }
@@ -24,7 +23,6 @@ export class Preloader {
     await Promise.all([...assetPromises, ...publicPromises]);
   }
 
-  // eslint-disable-next-line class-methods-use-this
   private loadImage(moduleLoader: () => Promise<{ default: string }>) {
     return new Promise((resolve, reject) => {
       moduleLoader()
@@ -38,7 +36,6 @@ export class Preloader {
     });
   }
 
-  // eslint-disable-next-line class-methods-use-this
   private async loadSounds() {
     const soundModules = import.meta.glob('/public/sounds/**/*.{mp3,wav}', { as: 'url' });
     const soundPromises = Object.entries(soundModules).map(
