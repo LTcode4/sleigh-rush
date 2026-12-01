@@ -1,11 +1,22 @@
 <template>
   <div class="milestone-egg flex flex-col items-center">
     <div class="egg-scene relative w-full">
-      <div class="egg-moon absolute">
+      <div v-if="main.id !== 'moon' && main.id !== 'earth'" class="egg-moon absolute">
         <DottedMoon color="var(--c-white-20)" />
       </div>
       <SnowFall :count="10" />
-      <DotShape :parts="main.art" :delay="0.3" class="egg-main relative mx-auto" />
+      <div v-if="main.id === 'moon'" class="egg-main relative mx-auto">
+        <div class="egg-moon-ground absolute">
+          <DottedMoon />
+        </div>
+        <DotShape :parts="main.art" :step="2.2" :delay="0.9" class="absolute inset-0" />
+      </div>
+      <DotShape
+        v-else
+        :parts="main.art"
+        :step="2.2"
+        :delay="0.3"
+        class="egg-main relative mx-auto" />
     </div>
 
     <p class="mt-4 text-title font-black leading-snug">
@@ -72,6 +83,19 @@ const topSpeedLine = computed(() => t('egg.topSpeed', { value: formatBig(props.t
 .egg-main {
   width: 13rem;
   height: 13rem;
+}
+.egg-moon-ground {
+  left: 15.3%;
+  top: 41.3%;
+  width: 69.4%;
+  aspect-ratio: 1;
+  animation: moon-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+@keyframes moon-in {
+  from {
+    opacity: 0;
+    transform: translateY(20%);
+  }
 }
 .egg-speed {
   border: 2px solid var(--c-white-20);
