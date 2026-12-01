@@ -26,6 +26,8 @@ const TONES: Record<Exclude<DotTone, 'hole'>, string> = {
   green: 'var(--c-green)',
   red: 'var(--c-red)',
   gold: '#ffd36b',
+  blue: '#3b82d6',
+  gray: '#7a7f86',
 };
 
 interface Dot {
@@ -37,6 +39,8 @@ interface Dot {
 }
 
 const ctx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
+ctx.lineCap = 'round';
+ctx.lineJoin = 'round';
 
 const dots = computed<Dot[]>(() => {
   const S = props.step;
@@ -44,7 +48,10 @@ const dots = computed<Dot[]>(() => {
   const hit = (x: number, y: number) => {
     for (let i = paths.length - 1; i >= 0; i -= 1) {
       const p = paths[i];
-      if (ctx.isPointInPath(p.path, x, y, p.rule ?? 'nonzero')) return i;
+      if (p.stroke) {
+        ctx.lineWidth = p.stroke;
+        if (ctx.isPointInStroke(p.path, x, y)) return i;
+      } else if (ctx.isPointInPath(p.path, x, y, p.rule ?? 'nonzero')) return i;
     }
     return -1;
   };
