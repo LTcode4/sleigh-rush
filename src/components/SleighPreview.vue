@@ -8,7 +8,13 @@ import { Group, Mesh, PerspectiveCamera, Scene, SphereGeometry, Timer, WebGLRend
 import { createDitherMaterial, sceneUniforms } from 'src/game/dither';
 import { SleighColor, createSleigh } from 'src/game/world';
 
-const props = defineProps<{ color: SleighColor; active: boolean; capture?: boolean }>();
+const props = defineProps<{
+  color: SleighColor;
+  active: boolean;
+  capture?: boolean;
+  /** 畫布比外框大幾倍（置中外擴），角色大小不變，只是不會被外框裁切 */
+  bleed?: number;
+}>();
 
 const PREVIEW_GIFTS = ['square-red', 'heart-green'] as const;
 const PIXEL_SIZE = 2;
@@ -40,10 +46,15 @@ onMounted(() => {
     return;
   }
   renderer.setClearColor(0x000000, 0);
+  const bleed = Math.max(1, props.bleed ?? 1);
   const canvas = renderer.domElement;
-  canvas.style.width = '100%';
-  canvas.style.height = '100%';
+  canvas.style.position = 'absolute';
+  canvas.style.left = `${((1 - bleed) / 2) * 100}%`;
+  canvas.style.top = `${((1 - bleed) / 2) * 100}%`;
+  canvas.style.width = `${bleed * 100}%`;
+  canvas.style.height = `${bleed * 100}%`;
   canvas.style.display = 'block';
+  canvas.style.pointerEvents = 'none';
   canvas.style.imageRendering = 'pixelated';
   host.appendChild(canvas);
 
@@ -51,6 +62,7 @@ onMounted(() => {
   const camera = new PerspectiveCamera(30, 1, 0.1, 60);
   camera.position.set(5.2, 3.6, 5.4);
   camera.lookAt(0, 0.8, -0.7);
+  camera.zoom = 1 / bleed;
 
   const pad = new Mesh(
     new SphereGeometry(1, 24, 12),
@@ -69,8 +81,8 @@ onMounted(() => {
 
   const resize = () => {
     if (!renderer) return;
-    const w = Math.max(1, host.clientWidth);
-    const h = Math.max(1, host.clientHeight);
+    const w = Math.max(1, Math.round(host.clientWidth * bleed));
+    const h = Math.max(1, Math.round(host.clientHeight * bleed));
     renderer.setPixelRatio(1 / PIXEL_SIZE);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -137,6 +149,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .sleigh-preview {
+  position: relative;
   width: 100%;
   height: 100%;
 }

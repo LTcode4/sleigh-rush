@@ -6,8 +6,8 @@
 import { computed } from 'vue';
 import { IconName, iconSvg } from 'src/game/icons';
 
-const props = defineProps<{ name: IconName; coarse?: boolean; fat?: boolean }>();
-const svg = computed(() => iconSvg(props.name, '', props.coarse, props.fat));
+const props = defineProps<{ name: IconName; coarse?: boolean; fat?: boolean; backing?: string }>();
+const svg = computed(() => iconSvg(props.name, '', props.coarse, props.fat, props.backing));
 </script>
 
 <style scoped>

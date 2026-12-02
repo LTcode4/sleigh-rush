@@ -43,7 +43,12 @@
     <div v-if="showInfo" class="relative flex h-full flex-col items-center px-5 pb-[6%] pt-[8%]">
       <div class="flex w-full flex-1 flex-col items-center justify-center">
         <div class="anim-rise flex flex-col items-center">
-          <SleighPreview :color="appStore.sleighColor" :active="false" capture class="sleigh" />
+          <SleighPreview
+            :color="appStore.sleighColor"
+            :active="false"
+            capture
+            :bleed="1.8"
+            class="sleigh" />
           <p class="headline mt-2 text-title font-black tracking-[0.3em]">
             {{ t('result.headline') }}
           </p>
@@ -65,8 +70,16 @@
             class="stat anim-rise relative flex flex-col items-center py-3"
             style="animation-delay: 0.35s">
             <div class="stat-gifts pointer-events-none absolute" aria-hidden="true">
-              <XmasIcon :name="`gift-${decoGifts[1]}`" class="stat-gift stat-gift-back" />
-              <XmasIcon :name="`gift-${decoGifts[0]}`" class="stat-gift stat-gift-front" />
+              <XmasIcon
+                :name="`gift-${decoGifts[1]}`"
+                fat
+                :backing="giftBacking(decoGifts[1])"
+                class="stat-gift stat-gift-back" />
+              <XmasIcon
+                :name="`gift-${decoGifts[0]}`"
+                fat
+                :backing="giftBacking(decoGifts[0])"
+                class="stat-gift stat-gift-front" />
             </div>
             <span class="font-mono text-title font-bold leading-none">
               {{ result.delivered }}
@@ -153,6 +166,11 @@ const decoGifts = computed<[GiftShape, GiftShape]>(() => {
   const second = order.find((g) => g.split('-')[1] !== first.split('-')[1]) ?? 'heart-green';
   return [first, second];
 });
+
+const GIFT_BACKING: Record<string, string> = { red: '#9e2522', green: '#22713a' };
+function giftBacking(shape: GiftShape) {
+  return GIFT_BACKING[shape.split('-')[1]] ?? GIFT_BACKING.red;
+}
 
 const score = computed(() => (result.value ? scoreOf(result.value) : 0));
 
@@ -345,25 +363,26 @@ function goHome() {
   transform: scale(0.9);
 }
 .stat-gifts {
-  top: -1.1rem;
-  right: -0.6rem;
-  width: 3.2rem;
-  height: 2.6rem;
+  bottom: -1.4rem;
+  left: -1rem;
+  width: 4.6rem;
+  height: 3.6rem;
 }
 .stat-gift {
   position: absolute;
   bottom: 0;
+  filter: drop-shadow(0 3px 0 var(--c-black-60));
 }
 .stat-gift-back {
-  right: 0;
-  width: 1.7rem;
-  height: 1.7rem;
-  transform: rotate(14deg);
+  left: 1.7rem;
+  width: 2.3rem;
+  height: 2.3rem;
+  transform: rotate(12deg);
 }
 .stat-gift-front {
   left: 0;
-  width: 2.1rem;
-  height: 2.1rem;
+  width: 3.1rem;
+  height: 3.1rem;
   transform: rotate(-10deg);
 }
 .stat {
