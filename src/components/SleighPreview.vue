@@ -32,7 +32,11 @@ onMounted(() => {
   const host = el.value;
   if (!host) return;
   try {
-    renderer = new WebGLRenderer({ antialias: false, alpha: true });
+    renderer = new WebGLRenderer({
+      antialias: false,
+      alpha: true,
+      preserveDrawingBuffer: !!props.still,
+    });
   } catch {
     return;
   }
