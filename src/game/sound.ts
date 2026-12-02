@@ -69,6 +69,14 @@ const CHORDS = [
   ],
 ];
 
+// 鈴鐺殼的非整數倍泛音：[頻率倍率, 音量, 衰減秒數]，配上高頻噪音當鈴裡小珠的碰撞聲
+const JINGLE_PARTIALS: [number, number, number][] = [
+  [1, 0.8, 0.22],
+  [1.52, 0.45, 0.14],
+  [2.31, 0.25, 0.08],
+];
+const JINGLE_BELLS = 3;
+
 const PENTA = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93];
 
 const FADE_IN = 1.2;
@@ -318,15 +326,19 @@ class Sound {
   }
 
   private sleighBells(at: number, vol: number, out: AudioNode) {
-    for (let i = 0; i < 4; i += 1) {
-      const f = 4200 + Math.random() * 4800;
-      this.tone(f, 0.06 + Math.random() * 0.08, 'sine', vol * 0.5, {
-        at: at + Math.random() * 0.018,
-        out,
-        attack: 0.002,
+    for (let i = 0; i < JINGLE_BELLS; i += 1) {
+      const f = 2300 + Math.random() * 1500;
+      const t = at + Math.random() * 0.03;
+      const v = vol * (0.7 + Math.random() * 0.3);
+      JINGLE_PARTIALS.forEach(([ratio, amp, decay]) => {
+        this.tone(f * ratio, decay * (0.8 + Math.random() * 0.4), 'sine', v * amp, {
+          at: t,
+          out,
+          attack: 0.001,
+        });
       });
     }
-    this.hiss(0.05, vol * 0.8, 9000, 7000, 'highpass', { at, out, q: 1 });
+    this.hiss(0.04, vol * 0.9, 7500, 5000, 'bandpass', { at, out, q: 1.5 });
   }
 
   private churchBell(at: number, out: AudioNode) {
