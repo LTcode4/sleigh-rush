@@ -43,7 +43,12 @@
     <div v-if="showInfo" class="relative flex h-full flex-col items-center px-5 pb-[6%] pt-[8%]">
       <div class="flex w-full flex-1 flex-col items-center justify-center">
         <div class="anim-rise flex flex-col items-center">
-          <SleighPreview :color="appStore.sleighColor" :active="false" capture class="sleigh" />
+          <SleighPreview
+            :color="appStore.sleighColor"
+            :active="false"
+            capture
+            :bleed="1.8"
+            class="sleigh" />
           <p class="headline mt-2 text-title font-black tracking-[0.3em]">
             {{ t('result.headline') }}
           </p>
