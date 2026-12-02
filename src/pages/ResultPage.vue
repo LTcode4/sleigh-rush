@@ -43,7 +43,7 @@
     <div v-if="showInfo" class="relative flex h-full flex-col items-center px-5 pb-[6%] pt-[8%]">
       <div class="flex w-full flex-1 flex-col items-center justify-center">
         <div class="anim-rise flex flex-col items-center">
-          <SleighPreview :color="appStore.sleighColor" :active="false" still class="sleigh" />
+          <SleighPreview :color="appStore.sleighColor" :active="false" capture class="sleigh" />
           <p class="headline mt-2 text-title font-black tracking-[0.3em]">
             {{ t('result.headline') }}
           </p>
@@ -62,8 +62,12 @@
 
         <div class="mt-4 grid w-full max-w-[18rem] grid-cols-2 gap-3">
           <div
-            class="stat anim-rise flex flex-col items-center py-3"
+            class="stat anim-rise relative flex flex-col items-center py-3"
             style="animation-delay: 0.35s">
+            <div class="stat-gifts pointer-events-none absolute" aria-hidden="true">
+              <XmasIcon :name="`gift-${decoGifts[1]}`" class="stat-gift stat-gift-back" />
+              <XmasIcon :name="`gift-${decoGifts[0]}`" class="stat-gift stat-gift-front" />
+            </div>
             <span class="font-mono text-title font-bold leading-none">
               {{ result.delivered }}
             </span>
@@ -124,6 +128,8 @@ import MilestoneEgg from 'components/MilestoneEgg.vue';
 import SleighPreview from 'components/SleighPreview.vue';
 import SnowFall from 'components/SnowFall.vue';
 import SnowTown from 'components/SnowTown.vue';
+import XmasIcon from 'components/XmasIcon.vue';
+import type { GiftShape } from 'src/game/gifts';
 import { useAppStore } from 'src/stores/app-store';
 import { scoreOf } from 'src/game/score';
 import { homePath, locale, t } from 'src/i18n';
@@ -140,6 +146,13 @@ const appStore = useAppStore();
 const result = computed(() => appStore.lastResult);
 
 if (!appStore.lastResult) router.replace({ name: 'HomePage' });
+
+const decoGifts = computed<[GiftShape, GiftShape]>(() => {
+  const order = result.value?.order ?? [];
+  const first = order[0] ?? 'square-red';
+  const second = order.find((g) => g.split('-')[1] !== first.split('-')[1]) ?? 'heart-green';
+  return [first, second];
+});
 
 const score = computed(() => (result.value ? scoreOf(result.value) : 0));
 
@@ -284,8 +297,8 @@ function goHome() {
   -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 0%, transparent 70%);
 }
 .sleigh {
-  width: 12rem;
-  aspect-ratio: 5 / 4;
+  width: 9rem;
+  aspect-ratio: 4 / 5;
 }
 .headline {
   text-shadow: 0 3px 0 var(--c-red);
@@ -330,6 +343,28 @@ function goHome() {
 }
 .home-btn:active {
   transform: scale(0.9);
+}
+.stat-gifts {
+  top: -1.1rem;
+  right: -0.6rem;
+  width: 3.2rem;
+  height: 2.6rem;
+}
+.stat-gift {
+  position: absolute;
+  bottom: 0;
+}
+.stat-gift-back {
+  right: 0;
+  width: 1.7rem;
+  height: 1.7rem;
+  transform: rotate(14deg);
+}
+.stat-gift-front {
+  left: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  transform: rotate(-10deg);
 }
 .stat {
   border: 2px solid var(--c-white-20);

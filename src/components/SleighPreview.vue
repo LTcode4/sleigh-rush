@@ -8,10 +8,9 @@ import { Group, Mesh, PerspectiveCamera, Scene, SphereGeometry, Timer, WebGLRend
 import { createDitherMaterial, sceneUniforms } from 'src/game/dither';
 import { SleighColor, createSleigh } from 'src/game/world';
 
-const props = defineProps<{ color: SleighColor; active: boolean; still?: boolean }>();
+const props = defineProps<{ color: SleighColor; active: boolean; capture?: boolean }>();
 
 const PREVIEW_GIFTS = ['square-red', 'heart-green'] as const;
-const STILL_ANGLE = 2.8;
 const PIXEL_SIZE = 2;
 
 const el = ref<HTMLDivElement>();
@@ -35,7 +34,7 @@ onMounted(() => {
     renderer = new WebGLRenderer({
       antialias: false,
       alpha: true,
-      preserveDrawingBuffer: !!props.still,
+      preserveDrawingBuffer: !!props.capture,
     });
   } catch {
     return;
@@ -53,15 +52,13 @@ onMounted(() => {
   camera.position.set(5.2, 3.6, 5.4);
   camera.lookAt(0, 0.8, -0.7);
 
-  if (!props.still) {
-    const pad = new Mesh(
-      new SphereGeometry(1, 24, 12),
-      createDitherMaterial({ albedo: 0.9, emissive: 0.25 }),
-    );
-    pad.scale.set(2.6, 0.22, 3.4);
-    pad.position.set(0, -0.12, -0.7);
-    scene.add(pad);
-  }
+  const pad = new Mesh(
+    new SphereGeometry(1, 24, 12),
+    createDitherMaterial({ albedo: 0.9, emissive: 0.25 }),
+  );
+  pad.scale.set(2.6, 0.22, 3.4);
+  pad.position.set(0, -0.12, -0.7);
+  scene.add(pad);
 
   const turntable = new Group();
   turntable.position.z = -0.7;
@@ -80,39 +77,6 @@ onMounted(() => {
     camera.updateProjectionMatrix();
   };
   const stage = scene;
-
-  if (props.still) {
-    turntable.rotation.y = STILL_ANGLE;
-    sleigh.armL.rotation.set(0.8, 0, -0.55);
-    sleigh.armR.rotation.set(0.8, 0, 0.25);
-    const drawOnce = () => {
-      if (!renderer) return;
-      const { light, lightPower, fade, bend } = sceneUniforms;
-      const saved = {
-        light: light.value.clone(),
-        power: lightPower.value,
-        fade: fade.value,
-        bx: bend.value.x,
-      };
-      light.value.set(3, 4, 4);
-      lightPower.value = 1.3;
-      fade.value = 1;
-      bend.value.x = 0;
-      renderer.render(stage, camera);
-      light.value.copy(saved.light);
-      lightPower.value = saved.power;
-      fade.value = saved.fade;
-      bend.value.x = saved.bx;
-    };
-    observer = new ResizeObserver(() => {
-      resize();
-      drawOnce();
-    });
-    observer.observe(host);
-    resize();
-    drawOnce();
-    return;
-  }
 
   observer = new ResizeObserver(resize);
   observer.observe(host);
