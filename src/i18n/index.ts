@@ -44,6 +44,8 @@ const zh = {
   'result.distance': '距離',
   'result.home': '回首頁',
   'result.retry': '再玩一次',
+  'result.share': '分享',
+  'result.shareText': '我在平安夜送禮拿到 {score} 分！歡迎一起來玩雪橇快遞 🎅',
   'result.moreGames': '更多遊戲',
   'result.awesome': '太厲害了',
   'egg.distanceLead': '平安夜你',
@@ -103,6 +105,9 @@ const en: Record<MessageKey, string> = {
   'result.distance': 'Distance',
   'result.home': 'Home',
   'result.retry': 'Play Again',
+  'result.share': 'Share',
+  'result.shareText':
+    'I scored {score} delivering gifts on Christmas Eve! Come play Sleigh Rush 🎅',
   'result.moreGames': 'More Games',
   'result.awesome': 'Awesome!',
   'egg.distanceLead': 'On Christmas Eve, you ',

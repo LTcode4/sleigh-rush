@@ -1,6 +1,7 @@
 <template>
   <q-page
     v-if="result"
+    ref="pageRef"
     class="relative h-full overflow-hidden bg-black text-white"
     @pointerdown="onPagePointer">
     <div class="sky pointer-events-none absolute inset-0" />
@@ -18,15 +19,31 @@
       v-if="!showInfo"
       class="skip absolute inset-0"
       :aria-label="t('result.skip')"
-      @click="showInfo = true" />
+      @click="skipRain" />
 
     <SnowTown :houses="false" layer="front" />
 
     <div v-if="showInfo" class="scrim pointer-events-none absolute inset-0" />
+    <button
+      v-if="showInfo"
+      data-no-shot
+      class="home-btn absolute z-10 flex items-center justify-center"
+      :aria-label="t('result.home')"
+      @click="goHome">
+      <svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true">
+        <path
+          :d="HOME_ICON"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round" />
+      </svg>
+    </button>
     <div v-if="showInfo" class="relative flex h-full flex-col items-center px-5 pb-[6%] pt-[8%]">
       <div class="flex w-full flex-1 flex-col items-center justify-center">
         <div class="anim-rise flex flex-col items-center">
-          <SleighPreview :color="appStore.sleighColor" :active="false" still class="sleigh" />
+          <SleighPreview :color="appStore.sleighColor" :active="false" capture class="sleigh" />
           <p class="headline mt-2 text-title font-black tracking-[0.3em]">
             {{ t('result.headline') }}
           </p>
@@ -45,8 +62,12 @@
 
         <div class="mt-4 grid w-full max-w-[18rem] grid-cols-2 gap-3">
           <div
-            class="stat anim-rise flex flex-col items-center py-3"
+            class="stat anim-rise relative flex flex-col items-center py-3"
             style="animation-delay: 0.35s">
+            <div class="stat-gifts pointer-events-none absolute" aria-hidden="true">
+              <XmasIcon :name="`gift-${decoGifts[1]}`" class="stat-gift stat-gift-back" />
+              <XmasIcon :name="`gift-${decoGifts[0]}`" class="stat-gift stat-gift-front" />
+            </div>
             <span class="font-mono text-title font-bold leading-none">
               {{ result.delivered }}
             </span>
@@ -63,19 +84,17 @@
         </div>
       </div>
 
-      <div class="flex w-full max-w-[20rem] flex-col gap-3 pt-3">
-        <div class="flex gap-3">
-          <button
-            class="chubby-btn flex-1 bg-white py-2.5 text-body font-bold text-black"
-            @click="goHome">
-            {{ t('result.home') }}
-          </button>
-          <button
-            class="chubby-btn flex-1 bg-red py-2.5 text-body font-black text-white"
-            @click="retry">
-            {{ t('result.retry') }}
-          </button>
-        </div>
+      <div ref="actionsRef" data-no-shot class="flex w-full max-w-[20rem] flex-col gap-3 pt-3">
+        <button
+          v-if="shareable"
+          class="chubby-btn bg-white py-2.5 text-body font-black text-black"
+          :disabled="sharing"
+          @click="share">
+          {{ t('result.share') }}
+        </button>
+        <button class="chubby-btn bg-red py-2.5 text-body font-black text-white" @click="retry">
+          {{ t('result.retry') }}
+        </button>
         <a
           class="chubby-btn block bg-green py-2.5 text-center text-body font-black text-white"
           :href="moreGamesUrl">
@@ -84,16 +103,18 @@
       </div>
     </div>
 
-    <DropDialog v-model="showMilestone" closable>
-      <div class="flex flex-col items-center px-5 pb-6 pt-8 text-center">
-        <MilestoneEgg :distance-km="result.distanceKm ?? 0" :top-speed="result.topSpeed" />
-        <button
-          class="chubby-btn mt-5 w-full bg-red py-2.5 text-body font-black text-white"
-          @click="showMilestone = false">
-          {{ t('result.awesome') }}
-        </button>
-      </div>
-    </DropDialog>
+    <div data-no-shot class="contents">
+      <DropDialog v-model="showMilestone" closable>
+        <div class="flex flex-col items-center px-5 pb-6 pt-8 text-center">
+          <MilestoneEgg :distance-km="result.distanceKm ?? 0" :top-speed="result.topSpeed" />
+          <button
+            class="chubby-btn mt-5 w-full bg-red py-2.5 text-body font-black text-white"
+            @click="showMilestone = false">
+            {{ t('result.awesome') }}
+          </button>
+        </div>
+      </DropDialog>
+    </div>
   </q-page>
 </template>
 
@@ -107,9 +128,12 @@ import MilestoneEgg from 'components/MilestoneEgg.vue';
 import SleighPreview from 'components/SleighPreview.vue';
 import SnowFall from 'components/SnowFall.vue';
 import SnowTown from 'components/SnowTown.vue';
+import XmasIcon from 'components/XmasIcon.vue';
+import type { GiftShape } from 'src/game/gifts';
 import { useAppStore } from 'src/stores/app-store';
 import { scoreOf } from 'src/game/score';
-import { locale, t } from 'src/i18n';
+import { homePath, locale, t } from 'src/i18n';
+import { canShareImage, captureTop, shareImage } from 'src/utils/share';
 import {
   DISTANCE_MILESTONES,
   SPEED_MILESTONES,
@@ -123,11 +147,22 @@ const result = computed(() => appStore.lastResult);
 
 if (!appStore.lastResult) router.replace({ name: 'HomePage' });
 
+const decoGifts = computed<[GiftShape, GiftShape]>(() => {
+  const order = result.value?.order ?? [];
+  const first = order[0] ?? 'square-red';
+  const second = order.find((g) => g.split('-')[1] !== first.split('-')[1]) ?? 'heart-green';
+  return [first, second];
+});
+
 const score = computed(() => (result.value ? scoreOf(result.value) : 0));
 
 const showInfo = ref(false);
 
 const rainRef = ref<InstanceType<typeof GiftRain>>();
+function skipRain() {
+  rainRef.value?.skip();
+  showInfo.value = true;
+}
 function onPagePointer(e: PointerEvent) {
   if (!showInfo.value || (e.target as HTMLElement).closest('button')) return;
   rainRef.value?.poke(e.clientX, e.clientY);
@@ -143,9 +178,55 @@ const hasMilestone = computed(() => {
 });
 const showMilestone = ref(false);
 
+const HOME_ICON =
+  'M3.2 11.2 12 3.8l8.8 7.4M5.8 9.4V19a1.2 1.2 0 0 0 1.2 1.2h3.4v-5.4h3.2v5.4H17a1.2 1.2 0 0 0 1.2-1.2V9.4';
+
+const pageRef = ref<{ $el: HTMLElement }>();
+const actionsRef = ref<HTMLElement>();
+const shareable = ref(canShareImage());
+const sharing = ref(false);
+let shotPromise: Promise<File> | null = null;
+
+function takeShot(): Promise<File> {
+  const page = pageRef.value?.$el;
+  const actions = actionsRef.value;
+  if (!page || !actions) return Promise.reject(new Error('not ready'));
+  const cutY = actions.getBoundingClientRect().top - page.getBoundingClientRect().top;
+  return captureTop(page, cutY, 'sleigh-rush.png');
+}
+
+function prepareShot() {
+  if (!shareable.value || shotPromise) return;
+  const p = takeShot();
+  shotPromise = p;
+  p.catch(() => {
+    if (shotPromise === p) shotPromise = null;
+  });
+}
+
+async function share() {
+  if (sharing.value) return;
+  sharing.value = true;
+  try {
+    prepareShot();
+    if (!shotPromise) return;
+    const file = await shotPromise;
+    await shareImage(
+      file,
+      t('result.shareText', { score: score.value.toLocaleString() }),
+      `${window.location.origin}${homePath()}`,
+    );
+  } catch {
+    // 截圖失敗就略過，不打斷使用者
+  } finally {
+    sharing.value = false;
+  }
+}
+
 const shownScore = ref(0);
 let raf = 0;
 let milestoneTimer = 0;
+let shotTimer = 0;
 watch(showInfo, (v) => {
   if (!v) return;
   const target = score.value;
@@ -157,6 +238,7 @@ watch(showInfo, (v) => {
     if (k < 1) raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
+  shotTimer = window.setTimeout(prepareShot, Math.max(duration, 1000) + 100);
   if (hasMilestone.value) {
     milestoneTimer = window.setTimeout(() => {
       showMilestone.value = true;
@@ -166,6 +248,7 @@ watch(showInfo, (v) => {
 onBeforeUnmount(() => {
   cancelAnimationFrame(raf);
   window.clearTimeout(milestoneTimer);
+  window.clearTimeout(shotTimer);
 });
 
 const moreGamesUrl = computed(() =>
@@ -214,8 +297,8 @@ function goHome() {
   -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 0%, transparent 70%);
 }
 .sleigh {
-  width: 12rem;
-  aspect-ratio: 5 / 4;
+  width: 9rem;
+  aspect-ratio: 4 / 5;
 }
 .headline {
   text-shadow: 0 3px 0 var(--c-red);
@@ -250,6 +333,38 @@ function goHome() {
   text-shadow:
     0 4px 0 var(--c-red),
     0 7px 0 var(--c-black);
+}
+.home-btn {
+  top: 0.75rem;
+  left: 0.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--c-white);
+}
+.home-btn:active {
+  transform: scale(0.9);
+}
+.stat-gifts {
+  top: -1.1rem;
+  right: -0.6rem;
+  width: 3.2rem;
+  height: 2.6rem;
+}
+.stat-gift {
+  position: absolute;
+  bottom: 0;
+}
+.stat-gift-back {
+  right: 0;
+  width: 1.7rem;
+  height: 1.7rem;
+  transform: rotate(14deg);
+}
+.stat-gift-front {
+  left: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  transform: rotate(-10deg);
 }
 .stat {
   border: 2px solid var(--c-white-20);

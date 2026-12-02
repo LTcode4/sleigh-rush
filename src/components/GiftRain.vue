@@ -60,6 +60,7 @@ const POKE_CHAIN = 0.6;
 
 let raf = 0;
 let pokeAt: (clientX: number, clientY: number) => boolean = () => false;
+let skipToEnd: () => void = () => {};
 
 onMounted(() => {
   const hostEl = host.value;
@@ -267,10 +268,7 @@ onMounted(() => {
 
   let camTarget = 0;
 
-  const tick = (now: number) => {
-    raf = requestAnimationFrame(tick);
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
+  const advance = (dt: number) => {
     clock += dt;
 
     while (next < props.order.length && clock >= next * SPAWN_EVERY) {
@@ -291,6 +289,16 @@ onMounted(() => {
       camTarget = Math.min(camTarget, need);
     });
     camY += (camTarget - camY) * Math.min(1, dt * 2.5);
+
+    if (!finished && next >= props.order.length) {
+      const since = clock - lastSpawn;
+      const calm = items.every((it) => Math.hypot(it.vx, it.vy, it.vz) < calmSpeed);
+      const camDone = Math.abs(camTarget - camY) < 2;
+      if ((since > 1 && calm && camDone) || since > 4) finish();
+    }
+  };
+
+  const render = () => {
     groundTop.value = Math.round(toScreenY(floor, scaleAt(depth)));
 
     items.forEach((it) => {
@@ -307,20 +315,32 @@ onMounted(() => {
         it.el.style.zIndex = String(layer);
       }
     });
+  };
 
-    if (!finished && next >= props.order.length) {
-      const since = clock - lastSpawn;
-      const calm = items.every((it) => Math.hypot(it.vx, it.vy, it.vz) < calmSpeed);
-      const camDone = Math.abs(camTarget - camY) < 2;
-      if ((since > 1 && calm && camDone) || since > 4) finish();
-    }
+  const tick = (now: number) => {
+    raf = requestAnimationFrame(tick);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    advance(dt);
+    render();
   };
   raf = requestAnimationFrame(tick);
+
+  // 略過動畫：在背景把剩下的禮物雨快轉到落定，鏡頭直接就位，避免之後禮物堆繼續下沉
+  skipToEnd = () => {
+    const frame = 1 / 60;
+    for (let i = 0; i < 60 * 30 && !finished; i += 1) advance(frame);
+    camY = camTarget;
+    render();
+  };
 });
 
 onBeforeUnmount(() => cancelAnimationFrame(raf));
 
-defineExpose({ poke: (clientX: number, clientY: number) => pokeAt(clientX, clientY) });
+defineExpose({
+  poke: (clientX: number, clientY: number) => pokeAt(clientX, clientY),
+  skip: () => skipToEnd(),
+});
 </script>
 
 <style scoped>
