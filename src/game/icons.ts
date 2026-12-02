@@ -579,8 +579,8 @@ function withUniqueIds(svg: string) {
   return svg.replace(/gift-(ball|cap|star|heart|bowhole)\b/g, (m) => `${m}-${n}`);
 }
 
-export function iconSvg(name: IconName, cls = '', coarse = false, fat = false) {
-  const key = `${name}|${cls}|${coarse}|${fat}`;
+export function iconSvg(name: IconName, cls = '', coarse = false, fat = false, backingColor = OUT) {
+  const key = `${name}|${cls}|${coarse}|${fat}|${backingColor}`;
   const hit = cache.get(key);
   if (hit) return withUniqueIds(hit);
   const icon = coarse ? getDotIcon(name as DotIconName, HUD_DOT_STEP) : getIcon(name);
@@ -611,7 +611,7 @@ export function iconSvg(name: IconName, cls = '', coarse = false, fat = false) {
         .join('')}"/></clipPath>`
     : '';
   const backing = icon.silhouette
-    ? `<g fill="${OUT}" fill-rule="evenodd" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"${
+    ? `<g fill="${backingColor}" fill-rule="evenodd" stroke="${backingColor}" stroke-width="2.4" stroke-linejoin="round"${
         holeClip ? ' clip-path="url(#gift-bowhole)"' : ''
       }>${icon.silhouette.map((rings) => `<path d="${rings.map(ring).join('')}"/>`).join('')}</g>`
     : '';
