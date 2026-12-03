@@ -227,11 +227,22 @@ const shareable = ref(canShareImage());
 const sharing = ref(false);
 let shotPromise: Promise<File> | null = null;
 
+const SHOT_BOTTOM_PAD = 56;
+
 function takeShot(): Promise<File> {
   const page = pageRef.value?.$el;
   const actions = actionsRef.value;
   if (!page || !actions) return Promise.reject(new Error('not ready'));
-  const cutY = actions.getBoundingClientRect().top - page.getBoundingClientRect().top;
+  // 截到按鈕區上緣再往下留一段緩衝；按鈕在截圖裡是隱形的，這段會延伸出背景，
+  // 也確保凸出方框的禮物、時速儀表完整入鏡
+  const { top } = page.getBoundingClientRect();
+  const contentBottom = Math.max(
+    actions.getBoundingClientRect().top,
+    ...Array.from(page.querySelectorAll('.stat-gifts, .stat-speed')).map(
+      (el) => el.getBoundingClientRect().bottom,
+    ),
+  );
+  const cutY = contentBottom - top + SHOT_BOTTOM_PAD;
   return captureTop(page, cutY, 'sleigh-rush.png');
 }
 
