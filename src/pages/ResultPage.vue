@@ -45,6 +45,7 @@
         <div class="anim-rise flex flex-col items-center">
           <button class="sleigh-btn" :aria-label="t('result.sleighRun')" @click="runSleigh">
             <SleighPreview
+              ref="sleighRef"
               :color="appStore.sleighColor"
               :active="sleighRunning"
               capture
@@ -230,10 +231,12 @@ let shotPromise: Promise<File> | null = null;
 
 const SHOT_BOTTOM_PAD = 56;
 
-function takeShot(): Promise<File> {
+const sleighRef = ref<InstanceType<typeof SleighPreview>>();
+
+async function takeShot(): Promise<File> {
   const page = pageRef.value?.$el;
   const actions = actionsRef.value;
-  if (!page || !actions) return Promise.reject(new Error('not ready'));
+  if (!page || !actions) throw new Error('not ready');
   // 截到按鈕區上緣再往下留一段緩衝；按鈕在截圖裡是隱形的，這段會延伸出背景，
   // 也確保凸出方框的禮物、時速儀表完整入鏡
   const { top } = page.getBoundingClientRect();
@@ -244,7 +247,13 @@ function takeShot(): Promise<File> {
     ),
   );
   const cutY = contentBottom - top + SHOT_BOTTOM_PAD;
-  return captureTop(page, cutY, 'sleigh-rush.png');
+  // 分享圖固定用正面角度，避免截到雪橇背對
+  sleighRef.value?.holdFront(true);
+  try {
+    return await captureTop(page, cutY, 'sleigh-rush.png');
+  } finally {
+    sleighRef.value?.holdFront(false);
+  }
 }
 
 function prepareShot() {

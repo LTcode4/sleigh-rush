@@ -18,6 +18,8 @@ const props = defineProps<{
 
 const PREVIEW_GIFTS = ['square-red', 'heart-green'] as const;
 const PIXEL_SIZE = 2;
+// 正面偏 3/4 的角度：看得到聖誕老公公的臉，馴鹿不會擋在前面
+const FRONT_ANGLE = 2.8;
 
 const el = ref<HTMLDivElement>();
 let renderer: WebGLRenderer | null = null;
@@ -25,6 +27,8 @@ let scene: Scene | null = null;
 let observer: ResizeObserver | null = null;
 let spin = props.active ? 1 : 0;
 let hop = 0;
+let holding = false;
+let drawFront: () => void = () => {};
 
 watch(
   () => props.active,
@@ -74,6 +78,7 @@ onMounted(() => {
 
   const turntable = new Group();
   turntable.position.z = -0.7;
+  turntable.rotation.y = FRONT_ANGLE;
   scene.add(turntable);
   const sleigh = createSleigh([...PREVIEW_GIFTS], props.color);
   sleigh.root.position.z = 0.7;
@@ -94,6 +99,12 @@ onMounted(() => {
   observer.observe(host);
   resize();
 
+  drawFront = () => {
+    if (!renderer) return;
+    turntable.rotation.y = FRONT_ANGLE;
+    renderer.render(stage, camera);
+  };
+
   const timer = new Timer();
   renderer.setAnimationLoop((now: number) => {
     if (!renderer) return;
@@ -101,7 +112,7 @@ onMounted(() => {
     const dt = Math.min(timer.getDelta(), 0.05);
     const t = timer.getElapsed();
     spin += ((props.active ? 1 : 0) - spin) * Math.min(1, dt * 4);
-    turntable.rotation.y += dt * (0.35 + spin * 0.9);
+    if (!holding) turntable.rotation.y += dt * (0.35 + spin * 0.9);
     hop = Math.max(0, hop - dt * 2.2);
     const jump = Math.sin((1 - hop) * Math.PI) * hop;
     turntable.position.y = jump * 0.6;
@@ -127,6 +138,14 @@ onMounted(() => {
     renderer.render(stage, camera);
   });
 });
+
+/** 截圖用：轉到正面角度並停住，放開後從正面繼續轉 */
+function holdFront(on: boolean) {
+  holding = on;
+  if (on) drawFront();
+}
+
+defineExpose({ holdFront });
 
 onBeforeUnmount(() => {
   observer?.disconnect();
