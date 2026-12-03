@@ -45,6 +45,7 @@ const zh = {
   'result.home': '回首頁',
   'result.retry': '再玩一次',
   'result.share': '分享',
+  'result.sleighRun': '讓雪橇跑起來',
   'result.shareText': '我在平安夜送禮拿到 {score} 分！歡迎一起來玩雪橇快遞 🎅',
   'result.moreGames': '更多遊戲',
   'result.awesome': '太厲害了',
@@ -106,6 +107,7 @@ const en: Record<MessageKey, string> = {
   'result.home': 'Home',
   'result.retry': 'Play Again',
   'result.share': 'Share',
+  'result.sleighRun': 'Make the sleigh run',
   'result.shareText':
     'I scored {score} delivering gifts on Christmas Eve! Come play Sleigh Rush 🎅',
   'result.moreGames': 'More Games',
