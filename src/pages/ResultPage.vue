@@ -159,6 +159,7 @@ import {
   DISTANCE_MILESTONES,
   SPEED_MILESTONES,
   formatBig,
+  milestoneText,
   reachedMilestone,
 } from 'src/game/milestones';
 
@@ -227,11 +228,22 @@ const shareable = ref(canShareImage());
 const sharing = ref(false);
 let shotPromise: Promise<File> | null = null;
 
+const SHOT_BOTTOM_PAD = 56;
+
 function takeShot(): Promise<File> {
   const page = pageRef.value?.$el;
   const actions = actionsRef.value;
   if (!page || !actions) return Promise.reject(new Error('not ready'));
-  const cutY = actions.getBoundingClientRect().top - page.getBoundingClientRect().top;
+  // 截到按鈕區上緣再往下留一段緩衝；按鈕在截圖裡是隱形的，這段會延伸出背景，
+  // 也確保凸出方框的禮物、時速儀表完整入鏡
+  const { top } = page.getBoundingClientRect();
+  const contentBottom = Math.max(
+    actions.getBoundingClientRect().top,
+    ...Array.from(page.querySelectorAll('.stat-gifts, .stat-speed')).map(
+      (el) => el.getBoundingClientRect().bottom,
+    ),
+  );
+  const cutY = contentBottom - top + SHOT_BOTTOM_PAD;
   return captureTop(page, cutY, 'sleigh-rush.png');
 }
 
@@ -244,6 +256,26 @@ function prepareShot() {
   });
 }
 
+// 分享文：分數 + 達成的距離／速度成就（沒達成就寫實際數字）+ 邀請
+function shareText() {
+  const r = result.value;
+  if (!r) return '';
+  const km = formatBig(r.distanceKm ?? 0);
+  const speed = formatBig(r.topSpeed);
+  const dist = reachedMilestone(DISTANCE_MILESTONES, r.distanceKm ?? 0);
+  const fast = reachedMilestone(SPEED_MILESTONES, r.topSpeed);
+  return [
+    t('result.shareScore', { score: score.value.toLocaleString() }),
+    dist
+      ? t('result.shareDistanceGoal', { ...milestoneText(dist), km })
+      : t('result.shareDistance', { km }),
+    fast
+      ? t('result.shareSpeedGoal', { name: milestoneText(fast).name, speed })
+      : t('result.shareSpeed', { speed }),
+    t('result.shareInvite'),
+  ].join('\n');
+}
+
 async function share() {
   if (sharing.value) return;
   sharing.value = true;
@@ -251,11 +283,7 @@ async function share() {
     prepareShot();
     if (!shotPromise) return;
     const file = await shotPromise;
-    await shareImage(
-      file,
-      t('result.shareText', { score: score.value.toLocaleString() }),
-      `${window.location.origin}${homePath()}`,
-    );
+    await shareImage(file, shareText(), `${window.location.origin}${homePath()}`);
   } catch {
     // 截圖失敗就略過，不打斷使用者
   } finally {
