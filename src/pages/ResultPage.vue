@@ -43,12 +43,14 @@
     <div v-if="showInfo" class="relative flex h-full flex-col items-center px-5 pb-[6%] pt-[8%]">
       <div class="flex w-full flex-1 flex-col items-center justify-center">
         <div class="anim-rise flex flex-col items-center">
-          <SleighPreview
-            :color="appStore.sleighColor"
-            :active="false"
-            capture
-            :bleed="1.8"
-            class="sleigh" />
+          <button class="sleigh-btn" :aria-label="t('result.sleighRun')" @click="runSleigh">
+            <SleighPreview
+              :color="appStore.sleighColor"
+              :active="sleighRunning"
+              capture
+              :bleed="1.8"
+              class="sleigh" />
+          </button>
           <p class="headline mt-2 text-title font-black tracking-[0.3em]">
             {{ t('result.headline') }}
           </p>
@@ -87,8 +89,13 @@
             <span class="mt-1.5 text-body text-white/60">{{ t('result.delivered') }}</span>
           </div>
           <div
-            class="stat anim-rise flex flex-col items-center py-3"
+            class="stat anim-rise relative flex flex-col items-center py-3"
             style="animation-delay: 0.45s">
+            <SpeedMeter
+              :distance="0"
+              :speed="result.topSpeed"
+              show="speed"
+              class="stat-speed pointer-events-none absolute" />
             <span class="font-mono text-title font-bold leading-none">
               {{ formatBig(result.distanceKm ?? 0) }}<span class="ml-0.5 text-body">km</span>
             </span>
@@ -141,10 +148,12 @@ import MilestoneEgg from 'components/MilestoneEgg.vue';
 import SleighPreview from 'components/SleighPreview.vue';
 import SnowFall from 'components/SnowFall.vue';
 import SnowTown from 'components/SnowTown.vue';
+import SpeedMeter from 'components/SpeedMeter.vue';
 import XmasIcon from 'components/XmasIcon.vue';
 import type { GiftShape } from 'src/game/gifts';
 import { useAppStore } from 'src/stores/app-store';
 import { scoreOf } from 'src/game/score';
+import { sound } from 'src/game/sound';
 import { homePath, locale, t } from 'src/i18n';
 import { canShareImage, captureTop, shareImage } from 'src/utils/share';
 import {
@@ -166,6 +175,20 @@ const decoGifts = computed<[GiftShape, GiftShape]>(() => {
   const second = order.find((g) => g.split('-')[1] !== first.split('-')[1]) ?? 'heart-green';
   return [first, second];
 });
+
+const SLEIGH_RUN_MS = 3000;
+const sleighRunning = ref(false);
+let sleighTimer = 0;
+// 彩蛋：點雪橇會像選擇頁被選中時一樣原地跑一陣子
+function runSleigh() {
+  sound.unlock();
+  if (!sleighRunning.value) sound.count(false);
+  sleighRunning.value = true;
+  window.clearTimeout(sleighTimer);
+  sleighTimer = window.setTimeout(() => {
+    sleighRunning.value = false;
+  }, SLEIGH_RUN_MS);
+}
 
 const GIFT_BACKING: Record<string, string> = { red: '#9e2522', green: '#22713a' };
 function giftBacking(shape: GiftShape) {
@@ -267,6 +290,7 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(raf);
   window.clearTimeout(milestoneTimer);
   window.clearTimeout(shotTimer);
+  window.clearTimeout(sleighTimer);
 });
 
 const moreGamesUrl = computed(() =>
@@ -314,9 +338,21 @@ function goHome() {
   mask-image: radial-gradient(ellipse at 50% 30%, black 0%, transparent 70%);
   -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 0%, transparent 70%);
 }
+.sleigh-btn {
+  display: block;
+  transform: translateY(-1.75rem);
+  -webkit-tap-highlight-color: transparent;
+}
 .sleigh {
   width: 9rem;
   aspect-ratio: 4 / 5;
+}
+.stat-speed {
+  right: -0.9rem;
+  bottom: -1.7rem;
+}
+.stat-speed :deep(.gauge) {
+  width: 4.6rem;
 }
 .headline {
   text-shadow: 0 3px 0 var(--c-red);
