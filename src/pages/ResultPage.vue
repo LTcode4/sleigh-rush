@@ -91,11 +91,10 @@
           <div
             class="stat anim-rise relative flex flex-col items-center py-3"
             style="animation-delay: 0.45s">
-            <SpeedMeter
-              :distance="0"
-              :speed="result.topSpeed"
-              show="speed"
-              class="stat-speed pointer-events-none absolute" />
+            <div class="stat-speed pointer-events-none absolute flex flex-col items-center">
+              <SpeedMeter :distance="0" :speed="result.topSpeed" show="speed" />
+              <span class="stat-speed-label">{{ t('result.speed') }}</span>
+            </div>
             <span class="font-mono text-title font-bold leading-none">
               {{ formatBig(result.distanceKm ?? 0) }}<span class="ml-0.5 text-body">km</span>
             </span>
@@ -348,8 +347,19 @@ function goHome() {
   aspect-ratio: 4 / 5;
 }
 .stat-speed {
-  right: -0.9rem;
-  bottom: -1.7rem;
+  right: -1.25rem;
+  bottom: -1.6rem;
+}
+.stat-speed-label {
+  margin-top: 0.1rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--c-red);
+  font-size: 0.7rem;
+  font-weight: 900;
+  line-height: 1.4;
+  letter-spacing: 0.15em;
+  color: var(--c-white);
 }
 .stat-speed :deep(.gauge) {
   width: 4.6rem;
