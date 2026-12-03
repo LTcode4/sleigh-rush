@@ -15,6 +15,8 @@
 
     <div ref="stageRef" class="absolute inset-0" />
 
+    <SpeedLines :speed="speed" :active="status === 'playing'" />
+
     <div
       class="danger-edge pointer-events-none absolute inset-0"
       :class="{ 'danger-on': mistakes >= MAX_MISTAKES - 1 && status === 'playing' }" />
@@ -132,6 +134,7 @@ import TutorialOverlay from 'components/TutorialOverlay.vue';
 import type { TutorialAction, TutorialTarget } from 'components/TutorialOverlay.vue';
 import DottedMoon from 'components/DottedMoon.vue';
 import SnowFall from 'components/SnowFall.vue';
+import SpeedLines from 'components/SpeedLines.vue';
 import SpeedMeter from 'components/SpeedMeter.vue';
 import GiftSack from 'components/GiftSack.vue';
 import XmasIcon from 'components/XmasIcon.vue';
