@@ -159,6 +159,7 @@ import {
   DISTANCE_MILESTONES,
   SPEED_MILESTONES,
   formatBig,
+  milestoneText,
   reachedMilestone,
 } from 'src/game/milestones';
 
@@ -255,6 +256,26 @@ function prepareShot() {
   });
 }
 
+// 分享文：分數 + 達成的距離／速度成就（沒達成就寫實際數字）+ 邀請
+function shareText() {
+  const r = result.value;
+  if (!r) return '';
+  const km = formatBig(r.distanceKm ?? 0);
+  const speed = formatBig(r.topSpeed);
+  const dist = reachedMilestone(DISTANCE_MILESTONES, r.distanceKm ?? 0);
+  const fast = reachedMilestone(SPEED_MILESTONES, r.topSpeed);
+  return [
+    t('result.shareScore', { score: score.value.toLocaleString() }),
+    dist
+      ? t('result.shareDistanceGoal', { ...milestoneText(dist), km })
+      : t('result.shareDistance', { km }),
+    fast
+      ? t('result.shareSpeedGoal', { name: milestoneText(fast).name, speed })
+      : t('result.shareSpeed', { speed }),
+    t('result.shareInvite'),
+  ].join('\n');
+}
+
 async function share() {
   if (sharing.value) return;
   sharing.value = true;
@@ -262,11 +283,7 @@ async function share() {
     prepareShot();
     if (!shotPromise) return;
     const file = await shotPromise;
-    await shareImage(
-      file,
-      t('result.shareText', { score: score.value.toLocaleString() }),
-      `${window.location.origin}${homePath()}`,
-    );
+    await shareImage(file, shareText(), `${window.location.origin}${homePath()}`);
   } catch {
     // 截圖失敗就略過，不打斷使用者
   } finally {
