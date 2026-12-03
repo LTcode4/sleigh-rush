@@ -95,7 +95,7 @@ const SPEED_MAX = 17.5;
 const DIFF_DISTANCE = 1000;
 const PASS_Z = 3;
 const SPAWN_AHEAD = 80;
-const BUBBLE_SHOW = 25;
+const BUBBLE_SHOW = 40;
 const BUBBLE_BOX_REM = 6;
 const BUBBLE_PAD_REM = 1.4;
 const THROW_COOLDOWN = 0.18;
@@ -108,8 +108,9 @@ const ASSIST_Z = 14;
 const ASSIST_SLOWMO = 0.06;
 const DECOR_CHANCE = 0.15;
 const HOUSE_GAP = [18, 26];
-const PAIR_FROM = 0.25;
-const PAIR_CHANCE_MAX = 0.4;
+const PAIR_CHANCE_MIN = 0.65;
+const PAIR_CHANCE_MAX = 0.9;
+const PAIR_GAP = 1.4;
 const PAIR_OFFSET = [1.5, 4];
 const HOUSE_POOL = 12;
 const LAMP_SPACING = 14;
@@ -609,10 +610,11 @@ export class SleighGame {
     while (this.nextHouseZ > this.z - SPAWN_AHEAD) {
       const diff = this.difficulty();
       const first = this.placeHouse(this.nextSide, this.nextHouseZ);
-      const pairChance =
-        diff > PAIR_FROM ? (PAIR_CHANCE_MAX * (diff - PAIR_FROM)) / (1 - PAIR_FROM) : 0;
-      const paired = !!first && Math.random() < pairChance && this.placePair(first);
-      this.nextHouseZ -= rand(HOUSE_GAP[0], HOUSE_GAP[1]) * (1 + diff * 0.35) * (paired ? 1.2 : 1);
+      const pairChance = PAIR_CHANCE_MIN + (PAIR_CHANCE_MAX - PAIR_CHANCE_MIN) * diff;
+      const paired =
+        !!first && this.houseCount > 2 && Math.random() < pairChance && this.placePair(first);
+      this.nextHouseZ -=
+        rand(HOUSE_GAP[0], HOUSE_GAP[1]) * (1 + diff * 0.35) * (paired ? PAIR_GAP : 1);
       const flip = paired || this.sideStreak >= 1 || Math.random() < 0.5;
       this.sideStreak = flip ? 0 : this.sideStreak + 1;
       if (flip) this.nextSide = this.nextSide < 0 ? 1 : -1;
@@ -733,14 +735,14 @@ export class SleighGame {
       f.to.copy(target.door);
       target.incoming += 1;
     } else {
-      f.to.set(side * (ROAD_HALF + 1.4), 0.2, this.z - 5 - this.speed * 0.4);
+      f.to.set(side * (ROAD_HALF + 2.4), 0.2, this.z - 14 - this.speed * 0.8);
     }
     const d = f.from.distanceTo(f.to);
     f.house = target;
     f.shape = shape;
     f.t = 0;
-    f.dur = Math.min(0.38 + d * 0.012, 0.85);
-    f.arc = Math.min(1.2 + d * 0.07, 4);
+    f.dur = Math.min(0.38 + d * 0.014, 1.05);
+    f.arc = Math.min(1.2 + d * 0.13, 7);
     f.active = true;
     f.root.visible = true;
     f.root.position.copy(f.from);
